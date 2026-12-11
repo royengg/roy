@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
     "100.112.188.54",
     "ai-agent-vps.tail366850.ts.net",
     "singapore-paseo.tail366850.ts.net",
+    "t3-code-mumbai.tail366850.ts.net",
     "*.trycloudflare.com",
   ],
 };

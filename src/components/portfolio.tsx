@@ -57,6 +57,7 @@ import { MagneticButton } from "@/components/ui/magnetic-button";
 import { ShootingStars } from "@/components/ui/shooting-stars";
 import { StarsBackground } from "@/components/ui/stars-background";
 import { LinkPreview } from "@/components/ui/link-preview";
+import { ProjectScrollSlider } from "@/components/ui/project-scroll-slider";
 import { HeroSignature } from "@/components/hero-signature";
 import { HeroClock } from "@/components/hero-clock";
 import { TextHoverEffect } from "@/components/ui/text-hover-effect";
@@ -675,6 +676,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
   const caseStudy = getProjectCaseStudy(project.slug);
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const detailsId = `${project.slug}-details-panel`;
   const previousFocus = useRef<HTMLElement | null>(null);
 
   const selectTab = (tab: ProjectModalTab) => {
@@ -695,7 +698,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         modalRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
-      );
+      ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0);
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -796,51 +799,62 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             ))}
           </div>
 
-          <div
-            className="modal-content"
-            id={`${project.slug}-details-panel`}
-            role="tabpanel"
-            aria-labelledby={`${project.slug}-details-tab`}
-            hidden={activeTab !== "details"}
-          >
-            <h2>{project.title}</h2>
-            <p className="modal-lede">{project.description}</p>
+          <div className="project-scroll-area modal-details" hidden={activeTab !== "details"}>
+            <div
+              ref={detailsRef}
+              className="modal-content project-scroll-viewport"
+              id={detailsId}
+              role="tabpanel"
+              aria-labelledby={`${project.slug}-details-tab`}
+              tabIndex={0}
+            >
+              <div>
+                <h2>{project.title}</h2>
+                <p className="modal-lede">{caseStudy.overview ?? project.description}</p>
 
-            <section className="modal-block modal-copy-block">
-              <h3>Problem &amp; constraints</h3>
-              <p>{caseStudy.problem}</p>
-              <ul className="modal-constraint-list">
-                {caseStudy.constraints.map((constraint) => (
-                  <li key={constraint}>{constraint}</li>
-                ))}
-              </ul>
-            </section>
+                <section className="modal-block modal-copy-block">
+                  <h3>Problem &amp; constraints</h3>
+                  <p>{caseStudy.problem}</p>
+                  <ul className="modal-constraint-list">
+                    {caseStudy.constraints.map((constraint) => (
+                      <li key={constraint}>{constraint}</li>
+                    ))}
+                  </ul>
+                </section>
 
-            <section className="modal-block modal-copy-block">
-              <h3>What I owned</h3>
-              <p>{caseStudy.ownership}</p>
-            </section>
+                <section className="modal-block modal-copy-block">
+                  <h3>My role</h3>
+                  <p>{caseStudy.ownership}</p>
+                </section>
 
-            <section className="modal-block">
-              <h3>What I built</h3>
-              <ul>{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-            </section>
+                <section className="modal-block">
+                  <h3>Implementation highlights</h3>
+                  <ul>{(caseStudy.highlights ?? project.highlights).map((item) => <li key={item}>{item}</li>)}</ul>
+                </section>
 
-            <section className="modal-block modal-copy-block">
-              <h3>Outcome</h3>
-              <p>{caseStudy.outcome}</p>
-            </section>
+                <section className="modal-block modal-copy-block">
+                  <h3>Outcome</h3>
+                  <p>{caseStudy.outcome}</p>
+                </section>
 
-            <section className="modal-block modal-stack-block">
-              <h3>Tech stack</h3>
-              <div className="tech-icon-row modal-stack" aria-label="Technology stack">
-                {project.stack.map((item) => <TechIcon key={item} name={item} />)}
+                <section className="modal-block modal-stack-block">
+                  <h3>Tech stack</h3>
+                  <div className="tech-icon-row modal-stack" aria-label="Technology stack">
+                    {project.stack.map((item) => <TechIcon key={item} name={item} />)}
+                  </div>
+                </section>
+                <div className="modal-links">
+                  <a href={project.github} target="_blank" rel="noreferrer"><HugeiconsIcon icon={Github01Icon} size={18} strokeWidth={1.5} /> Repository</a>
+                  {project.live && <a href={project.live} target="_blank" rel="noreferrer"><HugeiconsIcon icon={Globe02Icon} size={18} strokeWidth={1.5} /> Live project</a>}
+                </div>
               </div>
-            </section>
-            <div className="modal-links">
-              <a href={project.github} target="_blank" rel="noreferrer"><HugeiconsIcon icon={Github01Icon} size={18} strokeWidth={1.5} /> Repository</a>
-              {project.live && <a href={project.live} target="_blank" rel="noreferrer"><HugeiconsIcon icon={Globe02Icon} size={18} strokeWidth={1.5} /> Live project</a>}
             </div>
+            <ProjectScrollSlider
+              viewportRef={detailsRef}
+              viewportId={detailsId}
+              axis="vertical"
+              label={`Scroll ${project.title} details`}
+            />
           </div>
 
           <div

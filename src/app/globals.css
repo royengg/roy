@@ -1227,8 +1227,10 @@ button { font: inherit; }
   border-radius: 999px;
   background: var(--color-text-primary);
 }
-.modal-content { min-height: 0; flex: 1; padding: 58px 48px 46px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.modal-content[hidden],
+.modal-details { position: relative; display: flex; min-height: 0; flex: 1; }
+.modal-content { min-width: 0; min-height: 0; flex: 1; padding: 58px 48px 46px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.modal-content:focus-visible { outline: 2px solid var(--color-text-secondary); outline-offset: -3px; }
+.modal-details[hidden],
 .project-chat-panel[hidden] { display: none; }
 .modal-content h2 { margin: 0 0 22px; font-size: 48px; line-height: 1; letter-spacing: -0.055em; text-wrap: balance; }
 .modal-lede { max-width: 64ch; margin: 0; color: var(--color-text-body); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
@@ -1315,6 +1317,68 @@ button { font: inherit; }
   outline: 2px solid var(--color-text-secondary);
   outline-offset: 3px;
 }
+.project-scroll-area:has(> .project-scroll-slider) > .project-scroll-viewport { scrollbar-width: none; }
+.project-scroll-area:has(> .project-scroll-slider) > .project-scroll-viewport::-webkit-scrollbar { display: none; }
+.project-scroll-slider {
+  --project-scroll-track: var(--color-border-subtle);
+  --project-scroll-thumb: var(--color-text-secondary);
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+}
+.project-scroll-slider[data-axis="vertical"] {
+  position: absolute;
+  top: 12px;
+  right: 2px;
+  writing-mode: vertical-lr;
+  width: 24px;
+  height: calc(100% - 24px);
+}
+.project-scroll-slider:active { cursor: grabbing; }
+.project-scroll-slider:focus-visible {
+  outline: 2px solid var(--color-text-secondary);
+  outline-offset: 2px;
+}
+.project-scroll-slider::-webkit-slider-runnable-track {
+  block-size: 5px;
+  border-radius: 999px;
+  background: var(--project-scroll-track);
+}
+.project-scroll-slider::-moz-range-track {
+  block-size: 5px;
+  border-radius: 999px;
+  background: var(--project-scroll-track);
+}
+.project-scroll-slider::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 36px;
+  block-size: 13px;
+  margin-block-start: -4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--project-scroll-thumb);
+}
+.project-scroll-slider::-moz-range-thumb {
+  inline-size: 36px;
+  block-size: 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--project-scroll-thumb);
+}
+@media (forced-colors: active) {
+  .project-scroll-slider {
+    --project-scroll-track: GrayText;
+    --project-scroll-thumb: ButtonText;
+    forced-color-adjust: none;
+  }
+}
 .architecture-flow-canvas {
   position: relative;
   min-width: 100%;
@@ -1389,14 +1453,12 @@ button { font: inherit; }
 .flow-architecture-node[data-role="external"] .flow-architecture-kicker span { background: #c3a8ff; }
 .flow-architecture-node strong {
   margin-block-start: 15px;
-  overflow: hidden;
   color: var(--color-text-primary);
   font-size: 15px;
   font-weight: 620;
   line-height: 1.15;
   letter-spacing: -0.025em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .flow-architecture-node small {
   margin-block-start: 7px;

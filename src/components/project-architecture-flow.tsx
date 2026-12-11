@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { ElkNode } from "elkjs/lib/elk-api";
+import { ProjectScrollSlider } from "@/components/ui/project-scroll-slider";
 import {
   Background,
   BackgroundVariant,
@@ -56,8 +57,8 @@ const elk = new ELK();
 const roleLabels: Record<SystemDesignNode["role"], string> = {
   client: "client",
   service: "service",
-  worker: "async / compute",
-  data: "durable state",
+  worker: "processing",
+  data: "stored data",
   external: "external system",
 };
 
@@ -223,17 +224,17 @@ function buildGraph(design: ProjectSystemDesign, variant: ArchitectureVariant): 
   if (variant === "frontend") {
     return {
       nodes: [
-        architectureNode("client", client, "frontend"),
+        architectureNode("client", client, "interface"),
         architectureNode("service", service, "server"),
-        architectureNode("processing", processing, "background path"),
-        architectureNode("data", data, "state"),
+        architectureNode("processing", processing),
+        architectureNode("data", data),
       ],
       edges: [
         architectureEdge(
           "client-service",
           "client",
           "service",
-          "request + identity · state + response",
+          client.handoff,
         ),
         architectureEdge("service-processing", "service", "processing", service.handoff),
         architectureEdge("service-data", "service", "data", "read + write"),
@@ -246,17 +247,17 @@ function buildGraph(design: ProjectSystemDesign, variant: ArchitectureVariant): 
       nodes: [
         architectureNode("service", service),
         architectureNode("processing", processing),
-        architectureNode("data", data, "state adapter"),
-        architectureNode("client", client, "read model"),
+        architectureNode("data", data),
+        architectureNode("client", client, "interface"),
         decisionNode("decision-0", firstNote, 0),
         decisionNode("decision-1", secondNote, 1),
       ],
       edges: [
         architectureEdge("service-processing", "service", "processing", service.handoff),
         architectureEdge("processing-data", "processing", "data", processing.handoff),
-        architectureEdge("data-client", "data", "client", "publish result"),
-        architectureEdge("processing-decision", "processing", "decision-0", "retry / recover", true),
-        architectureEdge("data-decision", "data", "decision-1", "verify / audit", true),
+        architectureEdge("data-client", "data", "client", "result for display"),
+        architectureEdge("processing-decision", "processing", "decision-0", undefined, true),
+        architectureEdge("data-decision", "data", "decision-1", undefined, true),
       ],
     };
   }
@@ -364,6 +365,8 @@ export function ProjectArchitectureFlow({
 }) {
   const spec = useMemo(() => buildGraph(design, variant), [design, variant]);
   const [graph, setGraph] = useState<LaidOutGraph | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const frameId = useId();
 
   useEffect(() => {
     let active = true;
@@ -404,52 +407,62 @@ export function ProjectArchitectureFlow({
   }
 
   return (
-    <div
-      className="architecture-flow-frame"
-      data-variant={variant}
-      tabIndex={0}
-      role="img"
-      aria-label={`${label}. Use horizontal scrolling to inspect the full diagram on a narrow screen.`}
-    >
+    <div className="project-scroll-area">
       <div
-        className="architecture-flow-canvas"
-        style={{ width: graph.width, height: graph.height }}
-        aria-hidden="true"
+        ref={frameRef}
+        id={frameId}
+        className="architecture-flow-frame project-scroll-viewport"
+        data-variant={variant}
+        tabIndex={0}
+        role="img"
+        aria-label={label}
       >
-        <ReactFlow
-          nodes={graph.nodes}
-          edges={graph.edges}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          defaultViewport={{ x: 0, y: 0, zoom: 1 }}
-          minZoom={1}
-          maxZoom={1}
-          nodesDraggable={false}
-          nodesConnectable={false}
-          elementsSelectable={false}
-          selectNodesOnDrag={false}
-          panOnDrag={false}
-          panOnScroll={false}
-          zoomOnScroll={false}
-          zoomOnPinch={false}
-          zoomOnDoubleClick={false}
-          preventScrolling={false}
-          nodesFocusable={false}
-          edgesFocusable={false}
-          disableKeyboardA11y
-          deleteKeyCode={null}
-          selectionKeyCode={null}
-          multiSelectionKeyCode={null}
-          proOptions={{ hideAttribution: true }}
+        <div
+          className="architecture-flow-canvas"
+          style={{ width: graph.width, height: graph.height }}
+          aria-hidden="true"
         >
-          <Background
-            variant={BackgroundVariant.Dots}
-            gap={28}
-            size={0.8}
-            color="var(--color-border-subtle)"
-          />
-        </ReactFlow>
+          <ReactFlow
+            nodes={graph.nodes}
+            edges={graph.edges}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+            minZoom={1}
+            maxZoom={1}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            elementsSelectable={false}
+            selectNodesOnDrag={false}
+            panOnDrag={false}
+            panOnScroll={false}
+            zoomOnScroll={false}
+            zoomOnPinch={false}
+            zoomOnDoubleClick={false}
+            preventScrolling={false}
+            nodesFocusable={false}
+            edgesFocusable={false}
+            disableKeyboardA11y
+            deleteKeyCode={null}
+            selectionKeyCode={null}
+            multiSelectionKeyCode={null}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={28}
+              size={0.8}
+              color="var(--color-border-subtle)"
+            />
+          </ReactFlow>
+        </div>
       </div>
+      <ProjectScrollSlider
+        viewportRef={frameRef}
+        viewportId={frameId}
+        axis="horizontal"
+        label={`Scroll ${label} horizontally`}
+      />
     </div>
   );
 }
