@@ -1,140 +1,172 @@
 export type ProjectCaseStudy = {
+  overview?: string;
   problem: string;
   constraints: string[];
   ownership: string;
+  highlights?: string[];
   outcome: string;
 };
 
 export const projectCaseStudies: Record<string, ProjectCaseStudy> = {
   savekaro: {
-    problem:
-      "Deal feeds make it easy to collect links but much harder to tell which offers are current, trustworthy, and worth a shopper's attention. SaveKaro needed to combine automated discovery with price context and community judgment without making the browsing experience feel like a background-processing dashboard.",
+    overview: "SaveKaro helps shoppers in India compare offers using price history, alerts, and feedback from other shoppers.",
+    problem: "Finding a deal is easy. Knowing whether it’s current or worth buying takes more context than a link alone.",
     constraints: [
-      "Source pages and Reddit posts arrive in inconsistent formats and can change after ingestion.",
-      "Scraping, classification, alerts, and email delivery must not slow down ordinary browsing requests.",
-      "Votes, comments, saves, and price history need one consistent deal record even when several actions happen close together.",
+      "Retail and Reddit posts arrive in different formats and can go stale.",
+      "Collection and alerts need to run independently of the pages shoppers use.",
+      "Votes, comments, and price updates need to stay tied to the same offer.",
     ],
-    ownership:
-      "My work covered the product's end-to-end engineering path: the deal and community data model, the Hono API, authentication, Redis-backed queues and limits, automated Reddit ingestion, classification, alerts, and the React experience that brings those parts together.",
-    outcome:
-      "The result is a deployed product at savekaro.online where automated collection and community activity share one coherent deal history. Background work can continue or retry independently, while shoppers can still search, vote, discuss, save, and track offers through responsive request paths.",
+    ownership: "I built the React interface, Hono API, and data model for offers and community activity. I also implemented authentication and the Redis-backed jobs that collect, classify, and monitor deals.",
+    highlights: [
+      "Scheduled Reddit collection and deal classification",
+      "Saved offers, price alerts, and price history",
+      "Voting, threaded comments, and community reputation",
+    ],
+    outcome: "The live catalog brings automated collection and community activity together. Shoppers can track existing deals while background jobs fetch new ones.",
   },
   "homework-ai": {
-    problem:
-      "Turning a multi-page academic PDF into useful, step-by-step help takes longer than a normal web request and involves several failure-prone stages. The product needed to accept a document quickly, show honest progress, and preserve both the source and its answers across refreshes.",
+    overview: "HomeworkAI turns uploaded assignments into step-by-step explanations students can revisit.",
+    problem: "A document may contain many questions, and extracting them and generating answers can take longer than a normal web request.",
     constraints: [
-      "PDF parsing and model generation are expensive enough to time out or exhaust a request process.",
-      "Uploaded files and generated answers must stay linked to the authenticated student.",
-      "Usage limits and storage boundaries have to protect the service from unusually large or repeated jobs.",
+      "PDFs and Word files need different parsing paths.",
+      "Uploads and results must stay tied to the student who owns them.",
+      "File sizes and analysis requests need limits to control compute and storage costs.",
     ],
-    ownership:
-      "I focused on the backend workflow and the product states around it: authenticated upload routes, S3-compatible document storage, BullMQ processing, Gemini response shaping, persisted job status, operational logging, and the UI feedback needed while analysis is still running.",
-    outcome:
-      "HomeworkAI now behaves like a durable workflow rather than a single AI request. A student can submit a document, leave or refresh the page, and return to a structured result whose parsing and generation stages can be observed and recovered independently.",
+    ownership: "I implemented the authenticated upload and analysis flow, including temporary storage URLs, document parsing, BullMQ jobs, and response formatting for Gemini. I also built the progress states students see during analysis.",
+    highlights: [
+      "Object storage for original assignments",
+      "Background analysis with saved progress",
+      "Structured questions and explanations for later review",
+    ],
+    outcome: "Students can refresh the workspace and return to the same analysis. The saved file, extracted text, and progress show where work stopped if a stage fails.",
   },
   "directors-cut": {
-    problem:
-      "Generative video tools can make an isolated scene, but serialized work falls apart when characters, motives, locations, or visual rules drift between episodes. Director's Cut needed to treat continuity as product state and coordinate several costly media steps without losing completed work.",
+    overview: "Director’s Cut is a studio for producing episodic vertical video from a shared story, cast, and visual direction.",
+    problem: "A standalone generated clip can look good on its own. A series needs characters and creative choices that carry through from one episode to the next.",
     constraints: [
-      "Every scene must inherit the same canonical cast, story, and visual direction.",
-      "Generation and rendering stages have dependencies, long runtimes, and different failure modes.",
-      "Large media artifacts need to remain connected to the exact episode and stage that produced them.",
+      "Scenes need shared cast references and visual rules.",
+      "Generation and rendering can run for a long time and depend on earlier assets.",
+      "Media has to remain associated with the episode and stage that produced it.",
     ],
-    ownership:
-      "I designed the show's data model and production workflow, including the story bible, cast and beat structures, dependency-aware stage progression, AI media generation, artifact storage, and FFmpeg assembly that turns generated material into a final cut.",
-    outcome:
-      "The result is a working production studio where a show can move from a persistent creative brief to repeatable episode stages. Continuity is carried by saved state instead of being reconstructed from memory in every prompt, and a failed stage can resume without discarding the rest of the production.",
+    ownership: "I designed the show and episode model and implemented the production workflow, from the story bible and scene beats to media generation, storage, and FFmpeg rendering.",
+    highlights: [
+      "Story bible and cast references shared across episodes",
+      "Seven production stages with explicit prerequisites",
+      "Stored scene assets, dialogue, and final video assembly",
+    ],
+    outcome: "Creators can take a saved creative brief through an episode’s production stages. If a later render fails, they can rerun it using the media already saved for that episode.",
   },
   "veda-ai": {
-    problem:
-      "A useful question paper is more than a block of generated text: marks must add up, sections need predictable shapes, and teachers need something they can review and export. VedaAI needed to keep that structure intact while moving slow model work outside the request cycle.",
+    overview: "VedaAI helps teachers turn an assessment brief into a question paper they can review and export as a PDF.",
+    problem: "A draft paper needs sections, instructions, and marks in a usable format. Teachers also need time to review the result before giving it to students.",
     constraints: [
-      "Subjects, difficulty, question types, marks, and instructions must survive model output consistently.",
-      "Generation may take long enough that the teacher needs explicit pending, processing, and completed states.",
-      "Assignments and generated papers must remain scoped to authenticated accounts through secure cookies.",
+      "The form must capture the requested class, subject, question types, and marks.",
+      "Generation takes time, so the teacher needs a clear status.",
+      "Assignments and papers must stay scoped to their owners.",
     ],
-    ownership:
-      "My work connected the guided authoring experience to the underlying generation pipeline: request validation, assignment persistence, BullMQ job handling, Gemini output normalization, typed question sections, progress polling, paper rendering, and PDF export.",
-    outcome:
-      "The completed workflow turns a teacher's brief into a reviewable question paper instead of exposing raw model output. Generation can continue after the initial request finishes, and the resulting sections remain structured enough to render in the product or export as a document.",
+    ownership: "I built the authoring and generation flow, including the assignment API, BullMQ jobs, Gemini’s structured response format, status polling, and PDF rendering.",
+    highlights: [
+      "Guided exam setup with a saved assignment brief",
+      "Background generation with visible job status",
+      "Structured question paper for browser review and PDF export",
+    ],
+    outcome: "The same saved draft drives the review screen and the PDF. Teachers can return after a refresh to see progress or review the finished paper.",
   },
   noteformula: {
-    problem:
-      "Most study plans are static even though a student's weak topics and readiness change after every practice session. NoteFormula needed one learning record that could connect syllabus coverage, daily work, mock results, revision, and AI guidance without making recommendations feel arbitrary.",
+    overview: "NoteFormula gives students a daily study plan shaped by syllabus coverage, practice results, and topics they find difficult.",
+    problem: "A fixed study schedule gets out of date as a student improves. The next recommendation needs evidence from what the student has already studied and attempted.",
     constraints: [
-      "Plans must use durable performance history rather than a one-off prompt or self-reported confidence alone.",
-      "Question generation and document work should not block the core study experience.",
-      "Integration and browser tests need realistic data without spending live AI quota or touching production records.",
+      "Plans need a saved record of progress across sessions.",
+      "Generating materials and questions should run separately from routine study.",
+      "Tests need repeatable student data and a separate database.",
     ],
-    ownership:
-      "I built across the full-stack application: the learning and progress schema, Better Auth integration, study-plan and practice workflows, background AI paths, readiness views, seeded fixtures, and isolated integration and Playwright suites for the critical student journeys.",
-    outcome:
-      "The result is an end-to-end exam workspace where a student's next task can be traced back to saved coverage, attempts, and weak areas. Deterministic fixtures make those adaptive states repeatable in development and automated tests while live AI remains an optional, controlled path.",
+    ownership: "I built the learning data model and study workflows, including daily planning, practice, mock review, and background AI generation. I also set up seeded data for integration and browser tests.",
+    highlights: [
+      "Adaptive planning based on coverage and performance",
+      "Study materials, practice, and mock review in one workspace",
+      "Question generation in batches with saved progress",
+    ],
+    outcome: "Students can review earlier work and see which weak topics their plan addresses. The test fixtures let developers reproduce core study journeys without using live AI quota.",
   },
   "litmus-ai": {
-    problem:
-      "A language model can sound certain without having checked the claim it was given. Litmus AI needed to gather external evidence first, keep slow search and scraping away from the browser request, and preserve enough context for a person to review how a credibility result was reached.",
+    overview: "Litmus AI reviews a claim or URL and saves a credibility assessment alongside the sources used to produce it.",
+    problem: "A plausible explanation is hard to evaluate without sources. Gathering relevant pages also adds time and can fail independently of the model.",
     constraints: [
-      "Search results and scraped pages vary in quality, availability, and structure.",
-      "Retrieval, vector lookup, and model analysis can fail or finish at different times.",
-      "Analysis history and supporting sources must remain attached to the signed-in user.",
+      "Search and page extraction depend on the quality and availability of external sources.",
+      "Evidence collection needs to run outside the original browser request.",
+      "Reports and analysis history need to stay attached to the signed-in user.",
     ],
-    ownership:
-      "I built the queued analysis path that joins the Next.js workspace to the Express API, BullMQ workers, Exa search, page extraction, Pinecone context, Gemini reasoning, and Prisma persistence used for completed reports and user history.",
-    outcome:
-      "The resulting workflow produces an evidence-backed record rather than a disposable chat response. Each analysis can expose its progress, retain its sources and summary, and remain available for later review even when retrieval or model work takes longer than a typical request.",
+    ownership: "I built the analysis flow from the Next.js workspace through Express and BullMQ, connecting Exa search, page extraction, Pinecone retrieval, Gemini, and PostgreSQL report storage.",
+    highlights: [
+      "Source collection before model analysis",
+      "Queued reviews with progress and retry handling",
+      "Saved reports with scores, explanations, and sources",
+    ],
+    outcome: "Users can follow a review as it runs and revisit the assessment with its supporting sources. The report gives readers the context to assess the generated conclusion.",
   },
   "one-auction": {
-    problem:
-      "A live auction becomes unfair if two clients can disagree about the highest bid or the remaining time. 1Auction needed one authoritative path for bidding and item resolution while still delivering low-latency updates to every participant in the room.",
+    overview: "1Auction lets a host run a live auction where everyone sees the same countdown, accepted bids, and item outcomes.",
+    problem: "Two bidders can submit at almost the same moment. If both are judged against an old price or local clock, the room can disagree about who is winning.",
     constraints: [
-      "Concurrent bids must be compared atomically rather than accepted from stale browser state.",
-      "Countdown, pause, presence, and winner selection must stay server-owned across connected clients.",
-      "Fast, temporary room state must eventually settle into a durable history of bids and winners.",
+      "Bid validation has to use the latest room state.",
+      "The server has to control time, pauses, and item resolution.",
+      "Completed auctions need a record that survives the live room.",
     ],
-    ownership:
-      "I designed the realtime boundary around Socket.IO, implemented authenticated room events and presence, used Redis and Lua for atomic bid validation, and connected the live state machine to PostgreSQL records for inventory, bids, winners, and resolved items.",
-    outcome:
-      "The deployed system supports a complete live-auction loop with a server-owned clock and bid decision. Redis handles the fast-moving room state, while settled results survive outside that temporary layer as a durable ledger that can be inspected after the event ends.",
+    ownership: "I designed the Socket.IO room events, authentication, and presence. I implemented Redis and Lua bid validation and connected the auction state to PostgreSQL records for resolved items and winners.",
+    highlights: [
+      "Server-owned countdown and pause controls",
+      "One Redis operation checks and updates each accepted bid",
+      "Saved bid and winner history for settled items",
+    ],
+    outcome: "Participants receive the same decision from the server even when bids arrive close together. Settled results remain available after the room closes.",
   },
   "leadly-live": {
-    problem:
-      "Potential customers often describe a problem on Reddit long before they fill out a sales form, but manually reading that volume is noisy and difficult to repeat. Leadly needed to collect on a schedule, qualify intent against a real customer profile, and show only useful conversations without exceeding platform or subscription limits.",
+    overview: "Leadly helps sales teams find Reddit conversations worth reviewing by collecting posts on a schedule and ranking them against a customer profile.",
+    problem: "Keyword matches produce a lot of reading. A useful lead also needs relevant context and some indication that the author is looking for a solution.",
     constraints: [
-      "Reddit collection must respect rate limits and avoid processing the same post repeatedly.",
-      "AI qualification needs customer-profile context so relevance is more than keyword matching.",
-      "Schedules, quotas, billing state, and outreach data must remain consistent across background jobs.",
+      "Collection has to respect Reddit rate limits and plan quotas.",
+      "Scoring needs the team’s customer profile as context.",
+      "Monitor settings and lead history need to survive failed runs.",
     ],
-    ownership:
-      "My work spanned monitor setup, scheduled collection, BullMQ workers, Redis idempotency, Gemini scoring, lead enrichment, cursor-based APIs, tier-aware quotas, Dodo Payments webhooks, and the workspace used to review and act on qualified signals.",
-    outcome:
-      "Leadly is deployed as a working lead-intelligence product that turns a broad social feed into ranked, reviewable opportunities. Collection and qualification run independently of the dashboard, so teams can return to accumulated context instead of keeping a browser session open during every scrape.",
+    ownership: "My work covered monitor setup, scheduled collection, Gemini scoring, lead enrichment, and the workspace for reviewing leads. I also worked on usage limits and Dodo Payments subscription events.",
+    highlights: [
+      "Scheduled subreddit and keyword monitors",
+      "Lead scoring based on fit and buying intent",
+      "Account-level quotas and saved leads for follow-up",
+    ],
+    outcome: "Teams can return to a ranked list of leads after collection runs. Each monitor can keep working while its dashboard is closed.",
   },
   "yunami-bot": {
-    problem:
-      "A multiplayer story needs shared progress, but it also needs secrets that only one role should see. Discord is a strong delivery surface, yet its messages alone cannot reliably represent a branching campaign that may continue across sessions or survive a bot restart.",
+    overview: "Yunami is a multiplayer Discord story where players share a campaign and receive information specific to their roles.",
+    problem: "A branching campaign needs to remember the party’s choices across sessions while keeping each role’s secrets private.",
     constraints: [
-      "Public scenes and private role information must be delivered to the correct audience.",
-      "Choices, minigames, ready checks, and party progress need deterministic rules.",
-      "The story must recover from stored state instead of depending on old Discord messages.",
+      "Shared scenes and private prompts have different audiences.",
+      "Votes and minigames need clear rules for advancing the story.",
+      "Party progress needs to survive bot restarts and deleted messages.",
     ],
-    ownership:
-      "I built the bot and story-engine boundary: party lobbies, role assignment, command handling, private prompts, branch resolution, narrative minigames, the REST API, and the PostgreSQL state that keeps long-running sessions coherent.",
-    outcome:
-      "The result is a durable multiplayer narrative system rather than a sequence of disconnected bot replies. Discord can present a different view to each role while the canonical party, choice, and scene state remains available for the next interaction or process restart.",
+    ownership: "I built the Discord interactions and the backend for parties, roles, and story sessions. That included lobby and ready checks, vote resolution, minigames, and the database records that track a campaign.",
+    highlights: [
+      "Party setup, roles, and ready checks",
+      "Branching scenes driven by votes and minigame results",
+      "Private prompts delivered to the assigned player",
+    ],
+    outcome: "The bot can pick up an existing campaign from its saved scene. Players see the shared story and receive the private information meant for their role.",
   },
   "payme-app": {
-    problem:
-      "Freelancers who already coordinate work in Discord still have to switch tools to create invoices, remember client details, and check whether a payment settled. PayMe needed to make that workflow conversational without pretending the bot itself was the authority on money movement.",
+    overview: "PayMe lets freelancers create, send, and track PayPal invoices from Discord.",
+    problem: "Creating a recurring invoice often means re-entering client and service details. Once it’s sent, the freelancer needs a reliable way to see whether the customer paid.",
     constraints: [
-      "Invoice amounts, currencies, clients, and reusable line items require strict validation.",
-      "PayPal remains the payment authority, so local status must follow verified webhook events.",
-      "Templates and client records should reduce repeated entry without duplicating invoice rules.",
+      "Amounts, currencies, and client details need validation.",
+      "Invoice status has to follow verified PayPal events.",
+      "Reusable templates need to pass the same checks as a new invoice.",
     ],
-    ownership:
-      "I built the Discord command experience and the services behind it: client and template storage, invoice validation, PayPal creation and management calls, webhook-driven status updates, reminders, cancellation, multi-currency support, and payment notifications.",
-    outcome:
-      "The completed flow covers the invoice lifecycle from a Discord command to PayPal settlement and a durable local record. Reusable clients and templates reduce repeated setup, while webhook confirmation keeps payment status tied to the provider that actually processed the transaction.",
+    ownership: "I built the Discord command flow, client and template storage, and the API calls that manage PayPal invoices. I also implemented reminders and the webhook handler that updates payment status.",
+    highlights: [
+      "Reusable clients and invoice templates",
+      "Commands to send, remind, cancel, and check invoices",
+      "Verified PayPal events and Discord payment updates",
+    ],
+    outcome: "Freelancers can handle recurring invoices from Discord while customers pay through PayPal. The saved invoice record can be updated after the original command finishes.",
   },
 };
 
